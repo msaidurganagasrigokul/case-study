@@ -1,0 +1,9 @@
+# Use this workspace to collaborate
+workspace:
+  id: 1599d8c7-9a81-4214-89d2-44a8abdf371f
+
+localResources:
+  collections:
+    - ../FileManager-API.postman_collection.json
+  environments:
+    - ../FileManager-API_Environment.postman_environment.json

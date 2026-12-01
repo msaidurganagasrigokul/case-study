@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File Upload API Console</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --dl-green:#86BC25; --dl-green-dark:#6B9A1E; --dl-neon:#86EB22; --dl-blue-dark:#005587; --dl-charcoal:#282728;
+          --dl-gray-100:#F5F5F5; --dl-gray-200:#E6E6E6; --dl-white:#FFFFFF; --warn:#E8A317; --err:#DA291C; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 400 14px/1.5 'Open Sans', sans-serif; background: var(--dl-gray-100); color: #1A1A1A; }
+  header { background: var(--dl-charcoal); color: var(--dl-white); border-bottom: 4px solid var(--dl-green); }
+  .bar, main { max-width: 960px; margin: 0 auto; padding: 24px 32px; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+  main { display: flex; flex-direction: column; gap: 24px; }
+  h1 { margin: 0; font-size: 42px; font-weight: 800; }
+  h1 span, .ok, #whoami { color: var(--dl-neon); }
+  .bad { color: var(--err); }
+  h2 { margin: 0 0 16px; font-size: 18px; font-weight: 700; }
+  h3 { margin: 16px 0 8px; font-size: 14px; font-weight: 600; }
+  .account { display: flex; align-items: center; gap: 16px; }
+  .card { background: var(--dl-white); border: 1px solid var(--dl-gray-200); box-shadow: 0 1px 3px rgba(0,0,0,0.05); padding: 24px; }
+  .method { font-size: 12px; font-weight: 700; padding: 2px 8px; margin-right: 8px; background: var(--dl-green); }
+  .method.del { background: var(--err); color: var(--dl-white); }
+  label { display: block; font-weight: 600; margin: 8px 0 4px; font-size: 13px; }
+  input, select { width: 100%; padding: 8px; border: 1px solid var(--dl-gray-200); font: inherit; background: var(--dl-white); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .msg { display: block; min-height: 16px; font-size: 12px; }
+  .valid input { border-color: var(--dl-green); } .valid .msg { color: var(--dl-green-dark); }
+  .invalid input { border-color: var(--err); } .invalid .msg { color: var(--err); }
+  button { font: 600 14px 'Open Sans', sans-serif; padding: 8px 16px; margin-top: 8px; border: 1px solid var(--dl-green);
+           background: var(--dl-green); cursor: pointer; transition: background 150ms; }
+  button:hover { background: var(--dl-green-dark); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.danger { background: var(--err); border-color: var(--err); color: var(--dl-white); }
+  button.danger:hover { background: #B32217; }
+  button.secondary { background: var(--dl-white); border-color: var(--dl-gray-200); }
+  button.secondary:hover { background: var(--dl-gray-100); }
+  button.link { background: none; border: 0; padding: 0; margin: 0; color: var(--dl-blue-dark); text-decoration: underline; }
+  header button { margin: 0; background: var(--dl-neon); border-color: var(--dl-neon); }
+  header button.ghost { background: transparent; color: var(--dl-white); }
+  header button.ghost:hover { background: rgba(255,255,255,0.1); }
+  .menu { position: relative; }
+  .menu-list { position: absolute; right: 0; top: calc(100% + 8px); min-width: 160px; background: var(--dl-white);
+               border: 1px solid var(--dl-gray-200); box-shadow: 0 4px 16px rgba(0,0,0,0.15); z-index: 10; }
+  .menu-list button { display: block; width: 100%; text-align: left; background: var(--dl-white); border: 0; color: #1A1A1A; }
+  .menu-list button:hover { background: var(--dl-gray-100); }
+  dialog { border: 0; padding: 0; width: min(400px, 90vw); box-shadow: 0 8px 32px rgba(0,0,0,0.25); }
+  dialog::backdrop { background: rgba(10,10,10,0.6); }
+  dialog form { padding: 32px; }
+  .auth-error { color: var(--err); min-height: 20px; margin: 8px 0 0; font-size: 13px; }
+  .switch { margin: 16px 0 0; font-size: 13px; }
+  hr { border: 0; border-top: 1px solid var(--dl-gray-200); margin: 16px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--dl-gray-200); }
+  th { font-size: 12px; font-weight: 600; text-transform: uppercase; color: #555; }
+  td button { margin: 0; padding: 4px 12px; font-size: 12px; }
+  #matches { margin: 8px 0 0; padding-left: 16px; font-size: 12px; }
+  pre { background: var(--dl-charcoal); color: var(--dl-gray-200); padding: 16px; margin: 0; overflow: auto; max-height: 60vh; font-size: 12px; white-space: pre-wrap; }
+  .status { font-weight: 700; padding: 2px 8px; margin-right: 8px; }
+  .s2 { background: var(--dl-green); } .s4 { background: var(--warn); } .s5 { background: var(--err); color: var(--dl-white); }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div><h1>File Upload <span>API</span></h1>Send a request, then read the result in the Response panel at the bottom</div>
+    <div class="account">
+      <strong id="health">Checking server...</strong>
+      <div id="guestActions" class="account">
+        <button type="button" id="loginOpen">Login</button>
+        <button type="button" id="registerOpen" class="ghost">Register</button>
+      </div>
+      <div id="userMenu" class="menu" hidden>
+        <button type="button" id="menuBtn" class="ghost" aria-haspopup="true" aria-expanded="false" aria-controls="menuList">
+          Hi, <strong id="whoami"></strong> &#9662;</button>
+        <div id="menuList" class="menu-list" role="menu" hidden>
+          <button type="button" id="logoutBtn" role="menuitem">Logout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="card">
+    <h2><span class="method">GET</span>Get files</h2>
+    <button type="button" id="getAllBtn">Get all files</button>
+    <hr>
+    <form id="filterForm">
+      <h3>Get with filters (leave a field empty to skip it)</h3>
+      <div class="grid">
+        <label>File name (contains)<input id="q" placeholder="file"></label>
+        <label>Uploaded by<input id="qBy" placeholder="user.."></label>
+        <label>Sort by<select id="sort"><option value="">Default</option><option value="name">Name</option>
+          <option value="size">Size</option><option value="uploaded_at">Uploaded at</option></select></label>
+        <label>Order<select id="order"><option value="">Default</option><option value="asc">Asc</option>
+          <option value="desc">Desc</option></select></label>
+      </div>
+      <button type="submit">Get filtered files</button>
+    </form>
+    <h3 id="resultsTitle"></h3>
+    <table id="resultsTable" hidden>
+      <thead><tr><th>Name</th><th>Uploaded by</th><th>Type</th><th>Size</th><th></th></tr></thead>
+      <tbody id="results"></tbody>
+    </table>
+  </div>
+
+  <form id="uploadForm" class="card" novalidate>
+    <h2><span class="method">POST</span>Upload a file</h2>
+    <div class="field"><label for="file">File</label><input type="file" id="file"><small class="msg"></small></div>
+    <p>Uploaded by is set automatically to the logged-in user.</p>
+    <button type="submit">Upload</button>
+  </form>
+
+  <form id="renameForm" class="card" novalidate>
+    <h2><span class="method">PUT</span>Update a file (your files only)</h2>
+    <div class="field"><label for="editId">File ID</label>
+      <input id="editId" list="idList" placeholder="Pick from the list (after a GET) or paste an id"><small class="msg"></small></div>
+    <datalist id="idList"></datalist>
+    <h3>Option 1: Rename</h3>
+    <div class="field"><label for="newName">New name</label><input id="newName" placeholder="renamed.txt"><small class="msg"></small></div>
+    <button type="submit">Rename</button>
+    <hr>
+    <h3>Option 2: Replace content</h3>
+    <div class="field"><label for="newFile">New file</label><input type="file" id="newFile"><small class="msg"></small></div>
+    <button type="button" id="replaceBtn">Replace file</button>
+  </form>
+
+  <form id="deleteForm" class="card" novalidate>
+    <h2><span class="method del">DELETE</span>Delete by file name (your files only)</h2>
+    <div class="field"><label for="delName">File name</label><input id="delName" placeholder="file.txt"><small class="msg"></small></div>
+    <label>Match<select id="delMatch"><option value="exact">Exact name (ignores upper/lower case)</option>
+      <option value="contains">Name contains</option></select></label>
+    <div class="row">
+      <button type="submit">1. Find matching files</button>
+      <button type="button" id="deleteBtn" class="danger" disabled>2. Delete matching files</button>
+    </div>
+    <ul id="matches"></ul>
+  </form>
+
+  <section id="responseCard" class="card">
+    <h2>Response</h2>
+    <p id="reqLine">No request sent yet.</p>
+    <pre id="output">{}</pre>
+  </section>
+</main>
+
+<dialog id="authDialog" aria-labelledby="authTitle">
+  <form id="authForm" novalidate>
+    <h2 id="authTitle">Login</h2>
+    <div class="field"><label for="username">Username</label><input id="username" autocomplete="username" placeholder="user.."><small class="msg"></small></div>
+    <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="at least 8 characters"><small class="msg"></small></div>
+    <p id="authError" class="auth-error" role="alert"></p>
+    <div class="row">
+      <button type="submit" id="authSubmit">Login</button>
+      <button type="button" id="authCancel" class="secondary">Cancel</button>
+    </div>
+    <p class="switch"><span id="switchText">No account yet?</span> <button type="button" id="authSwitch" class="link">Register</button></p>
+  </form>
+</dialog>
+<script src="console.js"></script>
+</body>
+</html>
