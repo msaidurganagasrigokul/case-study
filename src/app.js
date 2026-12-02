@@ -23,10 +23,7 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-
 app.use('/api/auth', authRoutes);
-
-// File routes require authentication + ownership check for modify operations
 app.use('/api/files', authenticate, ownerOnly, fileRoutes);
 
 
