@@ -7,7 +7,7 @@ try {
     console.log(`Server running on http://localhost:${config.port}`);
   });
 
-  // SIGTERM: Graceful shutdown when Docker/Kubernetes/PM2 stops the container (production deployment)
+ 
   process.on('SIGTERM', () => {
     console.log('SIGTERM received, shutting down gracefully...');
     // server.close() stops accepting new requests but finishes existing ones
