@@ -23,7 +23,7 @@ try {
     }, 10000);
   });
 
-  // SIGINT: Graceful shutdown when user presses Ctrl+C in terminal (development)
+  // SIGINT: Graceful shutdown when user presses Ctrl+C in terminal 
   process.on('SIGINT', () => {
     console.log('SIGINT received, shutting down gracefully...');
     // server.close() waits for existing requests to complete before shutting down
